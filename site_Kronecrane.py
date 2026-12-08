@@ -1,5 +1,7 @@
 import os
+from html import escape
 from pathlib import Path
+from urllib.parse import quote
 
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -610,10 +612,10 @@ def construir_site():
         if laudos:
             itens_laudos = ""
             for doc in laudos:
-                href = f"../{pasta_unidade_web}/laudos/{doc}"
+                href = quote(f"../{pasta_unidade_web}/laudos/{doc}", safe="/")
                 itens_laudos += f"""
                 <div class="laudo-item">
-                    <span>📄 <strong>{doc}</strong></span>
+                    <span>📄 <strong>{escape(doc)}</strong></span>
                     <a href="{href}" target="_blank">Abrir / Baixar</a>
                 </div>
                 """
