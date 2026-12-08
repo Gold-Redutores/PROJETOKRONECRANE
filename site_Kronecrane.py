@@ -427,6 +427,9 @@ def template_base(titulo_aba, fundo_url, conteudo_main, nivel_pasta=""):
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <title>{titulo_aba} - {TITULO_SITE}</title>
     <link rel="stylesheet" href="{nivel_pasta}assets/css/style.css">
 </head>
@@ -666,8 +669,10 @@ def construir_site():
         pasta_laudos_relativa = f"{pasta_unidade_web}/laudos"
         laudos = listar_arquivos(pasta_laudos, (".pdf", ".doc", ".docx", ".xlsx"))
         laudos.sort(
-            key=lambda doc: os.path.getmtime(os.path.join(pasta_laudos, doc)),
-            reverse=True,
+            key=lambda doc: (
+                not doc.upper().startswith("TRI-"),
+                -os.path.getmtime(os.path.join(pasta_laudos, doc)),
+            ),
         )
 
         if laudos:
