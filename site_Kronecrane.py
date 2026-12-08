@@ -602,6 +602,10 @@ def construir_site():
         pasta_laudos = os.path.join(pasta_unidade, "laudos")
         pasta_laudos_relativa = f"{pasta_unidade_web}/laudos"
         laudos = listar_arquivos(pasta_laudos, (".pdf", ".doc", ".docx", ".xlsx"))
+        laudos.sort(
+            key=lambda doc: os.path.getmtime(os.path.join(pasta_laudos, doc)),
+            reverse=True,
+        )
 
         if laudos:
             itens_laudos = ""
