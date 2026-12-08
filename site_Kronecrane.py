@@ -1,0 +1,639 @@
+import os
+from pathlib import Path
+
+
+BASE_DIR = Path(__file__).resolve().parent
+
+# =====================================================================
+# CONFIGURAÇÃO DO PROJETO (EDITE AQUI PARA ADICIONAR UNIDADES OU BOTÕES)
+# =====================================================================
+
+TITULO_SITE = "MANUTENÇÕES KONECRANES"
+LOGO_ESQUERDA = "assets/img/logo_konecranes.png"
+LOGO_DIREITA = "assets/img/logo_gold.png"
+FUNDO_HOME = "assets/img/fundo_hidreletrica.jpg"
+
+# Lista de Unidades em Manutenção (Adicione ou remova conforme necessário)
+UNIDADES = [
+    {
+        "id": "tijoa",
+        "nome": "PONTE ROLANTE - TIJOA",
+        "descricao": "Manutenção Preventiva e Revisão de Redutores",
+        "pasta_midia": "midia/PONTE ROLANTE - TIJOA",
+        "fundo": "assets/img/fundo_hidreletrica.jpg"
+    },
+    {
+        "id": "furnas",
+        "nome": "PONTE ROLANTE  - FURNAS",
+        "descricao": "Inspeção Estrutural e Revisão de Redutores",
+        "pasta_midia": "midia/PONTE ROLANTE  - FURNAS",
+        "fundo": "assets/img/fundo_hidreletrica.jpg"
+    },
+]
+
+# Categorias padrão dentro de cada unidade (Pode adicionar novos botões aqui)
+CATEGORIAS_FOTOS = [
+    {"id": "desmontagem", "titulo": "Fotos Desmontagem", "icone": "🔧"},
+    {"id": "dimensional", "titulo": "Dimensional", "icone": "📐"},
+    {"id": "montagem", "titulo": "Fotos de Montagem", "icone": "⚙️"},
+]
+
+PARTES_DIMENSIONAL = [
+    {"id": "red_direcao_carro", "titulo": "RED DIRECAO CARRO"},
+    {"id": "red_principal", "titulo": "RED PRINCIPAL"},
+    {"id": "red_translacao_ponte", "titulo": "RED TRANSLACAO PONTE"},
+]
+
+# =====================================================================
+# ARQUIVOS DE ESTILO (CSS) E SCRIPT DA GALERIA (JS - ESTILO GOOGLE FOTOS)
+# =====================================================================
+
+CSS_CONTENT = """
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Camada escura sobre o fundo para garantir leitura dos textos */
+.overlay {
+    min-height: 100vh;
+    background: rgba(10, 20, 35, 0.72);
+    backdrop-filter: blur(3px);
+    display: flex;
+    flex-direction: column;
+}
+
+/* Cabeçalho Padrão */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 40px;
+    background: rgba(0, 0, 0, 0.65);
+    border-bottom: 2px solid #f59e0b;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+}
+
+header img.logo {
+    height: 60px;
+    max-width: 180px;
+    object-fit: contain;
+    background: rgba(255, 255, 255, 0.9);
+    padding: 6px 12px;
+    border-radius: 6px;
+}
+
+header h1 {
+    font-size: 1.8rem;
+    letter-spacing: 2px;
+    text-align: center;
+    color: #ffffff;
+    text-transform: uppercase;
+    font-weight: 700;
+}
+
+/* Container Principal */
+main {
+    flex: 1;
+    max-width: 1200px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 40px 20px;
+}
+
+.page-title {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.page-title h2 {
+    font-size: 2rem;
+    margin-bottom: 8px;
+    color: #f59e0b;
+}
+
+.page-title p {
+    font-size: 1.1rem;
+    color: #d1d5db;
+}
+
+/* Grid de Botões (Unidades e Submenus) */
+.grid-botoes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 25px;
+    margin-top: 20px;
+}
+
+.card-btn {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 12px;
+    padding: 30px 25px;
+    text-decoration: none;
+    color: #ffffff;
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    backdrop-filter: blur(8px);
+}
+
+.card-btn:hover {
+    transform: translateY(-6px);
+    background: rgba(245, 158, 11, 0.25);
+    border-color: #f59e0b;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+}
+
+.card-btn .icon {
+    font-size: 2.5rem;
+    margin-bottom: 15px;
+}
+
+.card-btn h3 {
+    font-size: 1.3rem;
+    margin-bottom: 8px;
+}
+
+.card-btn span {
+    font-size: 0.9rem;
+    color: #d1d5db;
+}
+
+/* Botão Voltar */
+.btn-voltar {
+    display: inline-block;
+    margin-bottom: 25px;
+    padding: 10px 20px;
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+    text-decoration: none;
+    border-radius: 6px;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+.btn-voltar:hover {
+    background: #f59e0b;
+    color: #000;
+}
+
+/* =========================================
+   GALERIA ESTILO GOOGLE FOTOS (Masonry/Grid)
+   ========================================= */
+.google-photos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    grid-auto-rows: 200px;
+    gap: 8px;
+    background: #ffffff;
+    padding: 12px;
+    border-radius: 12px;
+}
+
+.photo-item {
+    position: relative;
+    overflow: hidden;
+    border-radius: 4px;
+    cursor: pointer;
+    background: #e5e7eb;
+}
+
+.photo-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.photo-item:hover img {
+    transform: scale(1.05);
+}
+
+/* Lightbox (Visualização em Tela Cheia estilo Google Fotos) */
+.lightbox {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.95);
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+}
+
+.lightbox.active {
+    display: flex;
+}
+
+.lightbox img {
+    max-width: 90%;
+    max-height: 82vh;
+    border-radius: 4px;
+    box-shadow: 0 0 30px rgba(0,0,0,0.8);
+}
+
+.lightbox-caption {
+    color: #e5e7eb;
+    margin-top: 12px;
+    font-size: 0.95rem;
+}
+
+.lightbox-close, .lightbox-prev, .lightbox-next {
+    position: absolute;
+    color: white;
+    font-size: 2.2rem;
+    cursor: pointer;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    border-radius: 50%;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: 0.2s;
+}
+
+.lightbox-close:hover, .lightbox-prev:hover, .lightbox-next:hover {
+    background: rgba(255,255,255,0.3);
+}
+
+.lightbox-close { top: 20px; right: 30px; }
+.lightbox-prev { left: 25px; top: 50%; transform: translateY(-50%); }
+.lightbox-next { right: 25px; top: 50%; transform: translateY(-50%); }
+
+/* Lista de Laudos (PDFs) */
+.laudos-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.laudo-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.12);
+    padding: 18px 25px;
+    border-radius: 8px;
+    border-left: 4px solid #f59e0b;
+}
+
+.laudo-item a {
+    background: #f59e0b;
+    color: #000;
+    padding: 8px 18px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+    header {
+        flex-direction: column;
+        gap: 12px;
+        padding: 15px;
+    }
+    header h1 {
+        font-size: 1.3rem;
+    }
+}
+"""
+
+JS_CONTENT = """
+document.addEventListener("DOMContentLoaded", () => {
+    const photos = Array.from(document.querySelectorAll(".photo-item img"));
+    if (photos.length === 0) return;
+
+    // Cria estrutura do Lightbox automaticamente
+    const lightbox = document.createElement("div");
+    lightbox.className = "lightbox";
+    lightbox.innerHTML = `
+        <button class="lightbox-close" title="Fechar">&times;</button>
+        <button class="lightbox-prev" title="Anterior">&#10094;</button>
+        <img src="" alt="Visualização">
+        <div class="lightbox-caption"></div>
+        <button class="lightbox-next" title="Próxima">&#10095;</button>
+    `;
+    document.body.appendChild(lightbox);
+
+    const lbImg = lightbox.querySelector("img");
+    const lbCaption = lightbox.querySelector(".lightbox-caption");
+    let currentIndex = 0;
+
+    function showPhoto(index) {
+        if (index < 0) index = photos.length - 1;
+        if (index >= photos.length) index = 0;
+        currentIndex = index;
+        lbImg.src = photos[currentIndex].src;
+        lbCaption.textContent = `${photos[currentIndex].alt} (${currentIndex + 1} de ${photos.length})`;
+        lightbox.classList.add("active");
+    }
+
+    photos.forEach((img, idx) => {
+        img.parentElement.addEventListener("click", () => showPhoto(idx));
+    });
+
+    lightbox.querySelector(".lightbox-close").addEventListener("click", () => lightbox.classList.remove("active"));
+    lightbox.querySelector(".lightbox-prev").addEventListener("click", () => showPhoto(currentIndex - 1));
+    lightbox.querySelector(".lightbox-next").addEventListener("click", () => showPhoto(currentIndex + 1));
+
+    // Navegação por teclado (ESC e Setas)
+    document.addEventListener("keydown", (e) => {
+        if (!lightbox.classList.contains("active")) return;
+        if (e.key === "Escape") lightbox.classList.remove("active");
+        if (e.key === "ArrowLeft") showPhoto(currentIndex - 1);
+        if (e.key === "ArrowRight") showPhoto(currentIndex + 1);
+    });
+});
+"""
+
+# =====================================================================
+# FUNÇÕES GERADORAS DE HTML
+# =====================================================================
+
+def gerar_cabecalho(nivel_pasta=""):
+    """Gera o cabeçalho padrão com Logo Esquerda, Título Central e Logo Direita."""
+    return f"""
+    <header>
+        <img src="{nivel_pasta}{LOGO_ESQUERDA}" alt="Logo Konecranes" class="logo">
+        <h1>{TITULO_SITE}</h1>
+        <img src="{nivel_pasta}{LOGO_DIREITA}" alt="Logo Gold Máquinas" class="logo">
+    </header>
+    """
+
+def template_base(titulo_aba, fundo_url, conteudo_main, nivel_pasta=""):
+    return f"""<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{titulo_aba} - {TITULO_SITE}</title>
+    <link rel="stylesheet" href="{nivel_pasta}assets/css/style.css">
+</head>
+<body style="background-image: url('{fundo_url}');">
+    <div class="overlay">
+        {gerar_cabecalho(nivel_pasta)}
+        <main>
+            {conteudo_main}
+        </main>
+    </div>
+    <script src="{nivel_pasta}assets/js/gallery.js"></script>
+</body>
+</html>
+"""
+
+def listar_arquivos(pasta, extensoes):
+    """Lista arquivos de imagens ou PDFs na pasta da unidade."""
+    if not os.path.exists(pasta):
+        os.makedirs(pasta, exist_ok=True)
+        return []
+    return sorted([
+        f for f in os.listdir(pasta)
+        if f.lower().endswith(extensoes)
+    ])
+
+def construir_site():
+    # 1. Criar pastas base a partir da pasta do proprio script
+    pasta_assets = BASE_DIR / "assets"
+    pasta_unidades = BASE_DIR / "unidades"
+    os.makedirs(pasta_assets / "css", exist_ok=True)
+    os.makedirs(pasta_assets / "js", exist_ok=True)
+    os.makedirs(pasta_assets / "img", exist_ok=True)
+    os.makedirs(pasta_unidades, exist_ok=True)
+
+    # 2. Salvar CSS e JS
+    with open(pasta_assets / "css" / "style.css", "w", encoding="utf-8") as f:
+        f.write(CSS_CONTENT.strip())
+
+    with open(pasta_assets / "js" / "gallery.js", "w", encoding="utf-8") as f:
+        f.write(JS_CONTENT.strip())
+
+    # 3. Gerar Página Inicial (index.html)
+    botoes_unidades_html = ""
+    for u in UNIDADES:
+        botoes_unidades_html += f"""
+        <a href="unidades/{u['id']}.html" class="card-btn">
+            <div class="icon">🏗️</div>
+            <h3>{u['nome']}</h3>
+            <span>{u['descricao']}</span>
+        </a>
+        """
+
+    conteudo_home = f"""
+    <div class="page-title">
+        <h2>Unidades em Manutenção</h2>
+        <p>Selecione um equipamento abaixo para acessar registros fotográficos, dimensionais e laudos.</p>
+    </div>
+    <div class="grid-botoes">
+        {botoes_unidades_html}
+    </div>
+    """
+
+    with open(BASE_DIR / "index.html", "w", encoding="utf-8") as f:
+        f.write(template_base("Início", FUNDO_HOME, conteudo_home, nivel_pasta=""))
+
+    # 4. Gerar Páginas de Cada Unidade e Subpáginas
+    for u in UNIDADES:
+        uid = u["id"]
+        pasta_unidade_relativa = u["pasta_midia"].replace("/", os.sep).replace("\\", os.sep)
+        pasta_unidade = BASE_DIR / pasta_unidade_relativa
+        pasta_unidade_web = pasta_unidade_relativa.replace(os.sep, "/")
+        os.makedirs(pasta_unidade, exist_ok=True)
+        for cat in CATEGORIAS_FOTOS:
+            os.makedirs(pasta_unidade / cat["id"], exist_ok=True)
+            if cat["id"] == "dimensional":
+                for parte in PARTES_DIMENSIONAL:
+                    os.makedirs(pasta_unidade / cat["id"] / parte["id"], exist_ok=True)
+        os.makedirs(pasta_unidade / "laudos", exist_ok=True)
+        caminho_fundo_unidade = f"../{u['fundo']}"
+
+        # Botões internos da unidade (Desmontagem, Dimensional, Montagem + Laudos)
+        botoes_internos = ""
+        for cat in CATEGORIAS_FOTOS:
+            descricao_categoria = (
+                "Abrir pastas do dimensional"
+                if cat["id"] == "dimensional"
+                else "Abrir galeria de fotos"
+            )
+            botoes_internos += f"""
+            <a href="{uid}_{cat['id']}.html" class="card-btn">
+                <div class="icon">{cat['icone']}</div>
+                <h3>{cat['titulo']}</h3>
+                <span>{descricao_categoria}</span>
+            </a>
+            """
+
+        # Botão de Laudos
+        botoes_internos += f"""
+        <a href="{uid}_laudos.html" class="card-btn">
+            <div class="icon">📄</div>
+            <h3>Laudos Técnicos</h3>
+            <span>Visualizar e baixar documentos</span>
+        </a>
+        """
+
+        conteudo_unidade = f"""
+        <a href="../index.html" class="btn-voltar">← Voltar para Unidades</a>
+        <div class="page-title">
+            <h2>{u['nome']}</h2>
+            <p>{u['descricao']}</p>
+        </div>
+        <div class="grid-botoes">
+            {botoes_internos}
+        </div>
+        """
+
+        with open(pasta_unidades / f"{uid}.html", "w", encoding="utf-8") as f:
+            f.write(template_base(u["nome"], caminho_fundo_unidade, conteudo_unidade, nivel_pasta="../"))
+
+        # 5. Gerar Galerias Estilo Google Fotos para cada Categoria
+        for cat in CATEGORIAS_FOTOS:
+            if cat["id"] == "dimensional":
+                botoes_partes = ""
+                for parte in PARTES_DIMENSIONAL:
+                    botoes_partes += f"""
+                    <a href="{uid}_{cat['id']}_{parte['id']}.html" class="card-btn">
+                        <div class="icon">📁</div>
+                        <h3>{parte['titulo']}</h3>
+                        <span>Abrir fotos</span>
+                    </a>
+                    """
+
+                conteudo_dimensional = f"""
+                <a href="{uid}.html" class="btn-voltar">← Voltar para {u['nome']}</a>
+                <div class="page-title">
+                    <h2>Dimensional</h2>
+                    <p>{u['nome']}</p>
+                </div>
+                <div class="grid-botoes">
+                    {botoes_partes}
+                </div>
+                """
+
+                with open(pasta_unidades / f"{uid}_{cat['id']}.html", "w", encoding="utf-8") as f:
+                    f.write(template_base(f"Dimensional - {u['nome']}", caminho_fundo_unidade, conteudo_dimensional, nivel_pasta="../"))
+
+                for parte in PARTES_DIMENSIONAL:
+                    pasta_fotos = os.path.join(pasta_unidade, cat["id"], parte["id"])
+                    pasta_fotos_relativa = f"{pasta_unidade_web}/{cat['id']}/{parte['id']}"
+                    fotos = listar_arquivos(pasta_fotos, (".jpg", ".jpeg", ".png", ".webp"))
+
+                    if fotos:
+                        itens_galeria = ""
+                        for foto in fotos:
+                            src = f"../{pasta_unidade_web}/{cat['id']}/{parte['id']}/{foto}"
+                            itens_galeria += f"""
+                            <div class="photo-item">
+                                <img src="{src}" alt="{foto}" loading="lazy">
+                            </div>
+                            """
+                        bloco_galeria = f'<div class="google-photos-grid">{itens_galeria}</div>'
+                    else:
+                        bloco_galeria = f"""
+                        <div style="text-align:center; padding: 40px; background: rgba(0,0,0,0.4); border-radius: 10px;">
+                            <p>Nenhuma foto adicionada ainda na pasta <code>{pasta_fotos_relativa}/</code>.</p>
+                        </div>
+                        """
+
+                    conteudo_galeria = f"""
+                    <a href="{uid}_{cat['id']}.html" class="btn-voltar">← Voltar para Dimensional</a>
+                    <div class="page-title">
+                        <h2>{parte['titulo']}</h2>
+                        <p>{u['nome']}</p>
+                    </div>
+                    {bloco_galeria}
+                    """
+
+                    with open(pasta_unidades / f"{uid}_{cat['id']}_{parte['id']}.html", "w", encoding="utf-8") as f:
+                        f.write(template_base(f"{parte['titulo']} - {u['nome']}", caminho_fundo_unidade, conteudo_galeria, nivel_pasta="../"))
+                continue
+
+            pasta_fotos = os.path.join(pasta_unidade, cat["id"])
+            pasta_fotos_relativa = f"{pasta_unidade_web}/{cat['id']}"
+            fotos = listar_arquivos(pasta_fotos, (".jpg", ".jpeg", ".png", ".webp"))
+
+            if fotos:
+                itens_galeria = ""
+                for foto in fotos:
+                    src = f"../{pasta_unidade_web}/{cat['id']}/{foto}"
+                    itens_galeria += f"""
+                    <div class="photo-item">
+                        <img src="{src}" alt="{foto}" loading="lazy">
+                    </div>
+                    """
+                bloco_galeria = f'<div class="google-photos-grid">{itens_galeria}</div>'
+            else:
+                bloco_galeria = f"""
+                <div style="text-align:center; padding: 40px; background: rgba(0,0,0,0.4); border-radius: 10px;">
+                    <p>Nenhuma foto adicionada ainda na pasta <code>{pasta_fotos_relativa}/</code>.</p>
+                </div>
+                """
+
+            conteudo_galeria = f"""
+            <a href="{uid}.html" class="btn-voltar">← Voltar para {u['nome']}</a>
+            <div class="page-title">
+                <h2>{cat['titulo']}</h2>
+                <p>{u['nome']}</p>
+            </div>
+            {bloco_galeria}
+            """
+
+            with open(pasta_unidades / f"{uid}_{cat['id']}.html", "w", encoding="utf-8") as f:
+                f.write(template_base(f"{cat['titulo']} - {u['nome']}", caminho_fundo_unidade, conteudo_galeria, nivel_pasta="../"))
+
+        # 6. Gerar Página de Laudos
+        pasta_laudos = os.path.join(pasta_unidade, "laudos")
+        pasta_laudos_relativa = f"{pasta_unidade_web}/laudos"
+        laudos = listar_arquivos(pasta_laudos, (".pdf", ".doc", ".docx", ".xlsx"))
+
+        if laudos:
+            itens_laudos = ""
+            for doc in laudos:
+                href = f"../{pasta_unidade_web}/laudos/{doc}"
+                itens_laudos += f"""
+                <div class="laudo-item">
+                    <span>📄 <strong>{doc}</strong></span>
+                    <a href="{href}" target="_blank">Abrir / Baixar</a>
+                </div>
+                """
+            bloco_laudos = f'<div class="laudos-list">{itens_laudos}</div>'
+        else:
+            bloco_laudos = f"""
+            <div style="text-align:center; padding: 40px; background: rgba(0,0,0,0.4); border-radius: 10px;">
+                <p>Nenhum laudo adicionado ainda na pasta <code>{pasta_laudos_relativa}/</code>.</p>
+            </div>
+            """
+
+        conteudo_laudos = f"""
+        <a href="{uid}.html" class="btn-voltar">← Voltar para {u['nome']}</a>
+        <div class="page-title">
+            <h2>Laudos Técnicos</h2>
+            <p>{u['nome']}</p>
+        </div>
+        {bloco_laudos}
+        """
+
+        with open(pasta_unidades / f"{uid}_laudos.html", "w", encoding="utf-8") as f:
+            f.write(template_base(f"Laudos - {u['nome']}", caminho_fundo_unidade, conteudo_laudos, nivel_pasta="../"))
+
+    print("Site gerado com sucesso! Abra o arquivo 'index.html' no navegador para testar.")
+
+if __name__ == "__main__":
+    construir_site()
