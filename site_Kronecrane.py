@@ -305,6 +305,42 @@ main {
     font-weight: bold;
 }
 
+.documentos-section {
+    margin-bottom: 25px;
+}
+
+.documentos-section h3 {
+    margin-bottom: 12px;
+    color: #f59e0b;
+}
+
+.documentos-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.documento-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    background: rgba(255, 255, 255, 0.12);
+    padding: 14px 18px;
+    border-radius: 8px;
+    border-left: 4px solid #f59e0b;
+}
+
+.documento-item a {
+    flex-shrink: 0;
+    background: #f59e0b;
+    color: #000;
+    padding: 8px 18px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
 /* Responsividade */
 @media (max-width: 768px) {
     header {
@@ -314,6 +350,11 @@ main {
     }
     header h1 {
         font-size: 1.3rem;
+    }
+    .documento-item,
+    .laudo-item {
+        align-items: flex-start;
+        flex-direction: column;
     }
 }
 """
@@ -536,14 +577,33 @@ def construir_site():
                     pasta_fotos = os.path.join(pasta_unidade, cat["id"], parte["id"])
                     pasta_fotos_relativa = f"{pasta_unidade_web}/{cat['id']}/{parte['id']}"
                     fotos = listar_arquivos(pasta_fotos, (".jpg", ".jpeg", ".png", ".webp"))
+                    pdfs = listar_arquivos(pasta_fotos, (".pdf",))
+
+                    bloco_documentos = ""
+                    if pdfs:
+                        itens_documentos = ""
+                        for pdf in pdfs:
+                            href = quote(f"../{pasta_unidade_web}/{cat['id']}/{parte['id']}/{pdf}", safe="/")
+                            itens_documentos += f"""
+                            <div class="documento-item">
+                                <span>📄 <strong>{escape(pdf)}</strong></span>
+                                <a href="{href}" target="_blank">Abrir / Baixar</a>
+                            </div>
+                            """
+                        bloco_documentos = f"""
+                        <section class="documentos-section">
+                            <h3>Documentos dimensionais</h3>
+                            <div class="documentos-list">{itens_documentos}</div>
+                        </section>
+                        """
 
                     if fotos:
                         itens_galeria = ""
                         for foto in fotos:
-                            src = f"../{pasta_unidade_web}/{cat['id']}/{parte['id']}/{foto}"
+                            src = quote(f"../{pasta_unidade_web}/{cat['id']}/{parte['id']}/{foto}", safe="/")
                             itens_galeria += f"""
                             <div class="photo-item">
-                                <img src="{src}" alt="{foto}" loading="lazy">
+                                <img src="{src}" alt="{escape(foto)}" loading="lazy">
                             </div>
                             """
                         bloco_galeria = f'<div class="google-photos-grid">{itens_galeria}</div>'
@@ -560,6 +620,7 @@ def construir_site():
                         <h2>{parte['titulo']}</h2>
                         <p>{u['nome']}</p>
                     </div>
+                    {bloco_documentos}
                     {bloco_galeria}
                     """
 
