@@ -46,6 +46,8 @@ PARTES_DIMENSIONAL = [
     {"id": "red_translacao_ponte", "titulo": "RED TRANSLACAO PONTE"},
 ]
 
+DOCUMENTOS_OCULTOS = {"rd540.pdf", "rd435.pdf", "konecranes.pdf"}
+
 # =====================================================================
 # ARQUIVOS DE ESTILO (CSS) E SCRIPT DA GALERIA (JS - ESTILO GOOGLE FOTOS)
 # =====================================================================
@@ -453,6 +455,7 @@ def listar_arquivos(pasta, extensoes):
     return sorted([
         f for f in os.listdir(pasta)
         if f.lower().endswith(extensoes)
+        and not (".pdf" in extensoes and f.casefold() in DOCUMENTOS_OCULTOS)
     ])
 
 def construir_site():
