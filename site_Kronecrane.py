@@ -450,7 +450,7 @@ def template_base(titulo_aba, fundo_url, conteudo_main, nivel_pasta=""):
             {conteudo_main}
         </main>
     </div>
-    <script src="{nivel_pasta}assets/js/gallery.js?v=remove-obsolete-docs-1"></script>
+    <script src="{nivel_pasta}assets/js/gallery.js?v=remove-obsolete-docs-2"></script>
 </body>
 </html>
 """
