@@ -11,8 +11,8 @@ BASE_DIR = Path(__file__).resolve().parent
 # =====================================================================
 
 TITULO_SITE = "MANUTENÇÕES KONECRANES"
-LOGO_ESQUERDA = "assets/img/logo_konecranes.png"
-LOGO_DIREITA = "assets/img/logo_gold.png"
+LOGO_ESQUERDA = "assets/img/logo_gold.png"
+LOGO_DIREITA = "assets/img/logo_konecranes.png"
 FUNDO_HOME = "assets/img/fundo_hidreletrica.jpg"
 
 # Lista de Unidades em Manutenção (Adicione ou remova conforme necessário)
