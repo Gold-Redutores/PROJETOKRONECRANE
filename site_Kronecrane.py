@@ -363,6 +363,14 @@ main {
 
 JS_CONTENT = """
 document.addEventListener("DOMContentLoaded", () => {
+    const documentosOcultos = new Set(["rd540.pdf", "rd435.pdf", "konecranes.pdf"]);
+    document.querySelectorAll(".documento-item, .laudo-item").forEach((item) => {
+        const nome = item.querySelector("strong");
+        if (nome && documentosOcultos.has(nome.textContent.trim().toLowerCase())) {
+            item.remove();
+        }
+    });
+
     const photos = Array.from(document.querySelectorAll(".photo-item img"));
     if (photos.length === 0) return;
 
