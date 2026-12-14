@@ -645,14 +645,33 @@ def construir_site():
             pasta_fotos = os.path.join(pasta_unidade, cat["id"])
             pasta_fotos_relativa = f"{pasta_unidade_web}/{cat['id']}"
             fotos = listar_arquivos(pasta_fotos, (".jpg", ".jpeg", ".png", ".webp"))
+            pdfs = listar_arquivos(pasta_fotos, (".pdf",))
+
+            bloco_documentos = ""
+            if pdfs:
+                itens_documentos = ""
+                for pdf in pdfs:
+                    href = quote(f"../{pasta_unidade_web}/{cat['id']}/{pdf}", safe="/")
+                    itens_documentos += f"""
+                    <div class="documento-item">
+                        <span>📄 <strong>{escape(pdf)}</strong></span>
+                        <a href="{href}" target="_blank">Abrir / Baixar</a>
+                    </div>
+                    """
+                bloco_documentos = f"""
+                <section class="documentos-section">
+                    <h3>Documentos</h3>
+                    <div class="documentos-list">{itens_documentos}</div>
+                </section>
+                """
 
             if fotos:
                 itens_galeria = ""
                 for foto in fotos:
-                    src = f"../{pasta_unidade_web}/{cat['id']}/{foto}"
+                    src = quote(f"../{pasta_unidade_web}/{cat['id']}/{foto}", safe="/")
                     itens_galeria += f"""
                     <div class="photo-item">
-                        <img src="{src}" alt="{foto}" loading="lazy">
+                        <img src="{src}" alt="{escape(foto)}" loading="lazy">
                     </div>
                     """
                 bloco_galeria = f'<div class="google-photos-grid">{itens_galeria}</div>'
@@ -669,6 +688,7 @@ def construir_site():
                 <h2>{cat['titulo']}</h2>
                 <p>{u['nome']}</p>
             </div>
+            {bloco_documentos}
             {bloco_galeria}
             """
 
