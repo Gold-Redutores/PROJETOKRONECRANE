@@ -466,6 +466,25 @@ def listar_arquivos(pasta, extensoes):
         and not (".pdf" in extensoes and f.casefold() in DOCUMENTOS_OCULTOS)
     ])
 
+def listar_laudos(pasta_unidade, extensoes):
+    """Lista laudos recursivamente e evita duplicar o mesmo arquivo."""
+    pasta_unidade = Path(pasta_unidade)
+    if not pasta_unidade.exists():
+        return []
+
+    encontrados = {}
+    for arquivo in pasta_unidade.rglob("*"):
+        if not arquivo.is_file() or not arquivo.name.lower().endswith(extensoes):
+            continue
+        if arquivo.suffix.lower() == ".pdf" and arquivo.name.casefold() in DOCUMENTOS_OCULTOS:
+            continue
+
+        chave = arquivo.name.casefold()
+        if chave not in encontrados:
+            encontrados[chave] = arquivo
+
+    return sorted(encontrados.values(), key=lambda arquivo: arquivo.name.casefold())
+
 def construir_site():
     # 1. Criar pastas base a partir da pasta do proprio script
     pasta_assets = BASE_DIR / "assets"
@@ -698,21 +717,23 @@ def construir_site():
         # 6. Gerar Página de Laudos
         pasta_laudos = os.path.join(pasta_unidade, "laudos")
         pasta_laudos_relativa = f"{pasta_unidade_web}/laudos"
-        laudos = listar_arquivos(pasta_laudos, (".pdf", ".doc", ".docx", ".xlsx"))
+        laudos = listar_laudos(pasta_unidade, (".pdf", ".doc", ".docx", ".xlsx"))
         laudos.sort(
             key=lambda doc: (
-                not doc.upper().startswith("TRI-"),
-                -os.path.getmtime(os.path.join(pasta_laudos, doc)),
+                not doc.name.upper().startswith("TRI-"),
+                -doc.stat().st_mtime,
+                doc.name.casefold(),
             ),
         )
 
         if laudos:
             itens_laudos = ""
             for doc in laudos:
-                href = quote(f"../{pasta_unidade_web}/laudos/{doc}", safe="/")
+                caminho_relativo = doc.relative_to(pasta_unidade).as_posix()
+                href = quote(f"../{pasta_unidade_web}/{caminho_relativo}", safe="/")
                 itens_laudos += f"""
                 <div class="laudo-item">
-                    <span>📄 <strong>{escape(doc)}</strong></span>
+                    <span>📄 <strong>{escape(doc.name)}</strong></span>
                     <a href="{href}" target="_blank">Abrir / Baixar</a>
                 </div>
                 """
