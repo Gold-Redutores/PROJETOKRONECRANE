@@ -1,10 +1,12 @@
 import os
+import time
 from html import escape
 from pathlib import Path
 from urllib.parse import quote
 
 
 BASE_DIR = Path(__file__).resolve().parent
+CACHE_VERSION = str(int(time.time()))
 
 # =====================================================================
 # CONFIGURAÇÃO DO PROJETO (EDITE AQUI PARA ADICIONAR UNIDADES OU BOTÕES)
@@ -441,7 +443,7 @@ def template_base(titulo_aba, fundo_url, conteudo_main, nivel_pasta=""):
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <title>{titulo_aba} - {TITULO_SITE}</title>
-    <link rel="stylesheet" href="{nivel_pasta}assets/css/style.css">
+    <link rel="stylesheet" href="{nivel_pasta}assets/css/style.css?v={CACHE_VERSION}">
 </head>
 <body style="background-image: url('{fundo_url}');">
     <div class="overlay">
@@ -450,7 +452,7 @@ def template_base(titulo_aba, fundo_url, conteudo_main, nivel_pasta=""):
             {conteudo_main}
         </main>
     </div>
-    <script src="{nivel_pasta}assets/js/gallery.js?v=remove-obsolete-docs-2"></script>
+    <script src="{nivel_pasta}assets/js/gallery.js?v={CACHE_VERSION}"></script>
 </body>
 </html>
 """
@@ -731,6 +733,7 @@ def construir_site():
             for doc in laudos:
                 caminho_relativo = doc.relative_to(pasta_unidade).as_posix()
                 href = quote(f"../{pasta_unidade_web}/{caminho_relativo}", safe="/")
+                href = f"{href}?v={doc.stat().st_mtime_ns}"
                 itens_laudos += f"""
                 <div class="laudo-item">
                     <span>📄 <strong>{escape(doc.name)}</strong></span>
