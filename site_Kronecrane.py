@@ -33,6 +33,20 @@ UNIDADES = [
         "pasta_midia": "midia/PONTE ROLANTE  - FURNAS",
         "fundo": "assets/img/fundo_hidreletrica.jpg"
     },
+    {
+        "id": "mascarenha_de_moraes",
+        "nome": "PONTE ROLANTE - MASCARENHA DE MORAES",
+        "descricao": "Manutenção Preventiva e Revisão de Redutores",
+        "pasta_midia": "midia/PONTE ROLANTE - MASCARENHA DE MORAES",
+        "fundo": "assets/img/fundo_hidreletrica.jpg"
+    },
+    {
+        "id": "manso",
+        "nome": "PONTE ROLANTE - MANSO",
+        "descricao": "Manutenção Preventiva e Revisão de Redutores",
+        "pasta_midia": "midia/PONTE ROLANTE - MANSO",
+        "fundo": "assets/img/fundo_hidreletrica.jpg"
+    },
 ]
 
 # Categorias padrão dentro de cada unidade (Pode adicionar novos botões aqui)
@@ -40,6 +54,18 @@ CATEGORIAS_FOTOS = [
     {"id": "desmontagem", "titulo": "Fotos Desmontagem", "icone": "🔧"},
     {"id": "dimensional", "titulo": "Dimensional", "icone": "📐"},
     {"id": "montagem", "titulo": "Fotos de Montagem", "icone": "⚙️"},
+]
+
+CATEGORIAS_LAUDOS = [
+    {"id": "laudos-dimensionais", "pasta": "Laudos - Dimensionais", "titulo": "Laudos - Dimensionais", "icone": "📐"},
+    {"id": "laudos-end", "pasta": "Laudos - END", "titulo": "Laudos - END", "icone": "🧪"},
+    {"id": "laudos-analises-vibracao", "pasta": "Laudos - Análises de Vibração", "titulo": "Laudos - Análises de Vibração", "icone": "〽️"},
+]
+
+SUBPASTAS_END = [
+    {"id": "liquidos-penetrantes", "pasta": "Liquidos Penetrantes", "titulo": "Liquidos Penetrantes", "icone": "💧"},
+    {"id": "particulas-magneticas", "pasta": "Particulas Magnéticas", "titulo": "Particulas Magnéticas", "icone": "🧲"},
+    {"id": "eddy-current", "pasta": "Eddy Current", "titulo": "Eddy Current", "icone": "⚡"},
 ]
 
 PARTES_DIMENSIONAL = [
@@ -539,7 +565,16 @@ def construir_site():
             if cat["id"] == "dimensional":
                 for parte in PARTES_DIMENSIONAL:
                     os.makedirs(pasta_unidade / cat["id"] / parte["id"], exist_ok=True)
-        os.makedirs(pasta_unidade / "laudos", exist_ok=True)
+        pasta_laudos = pasta_unidade / "laudos"
+        os.makedirs(pasta_laudos, exist_ok=True)
+        for categoria_laudo in CATEGORIAS_LAUDOS:
+            os.makedirs(pasta_laudos / categoria_laudo["pasta"], exist_ok=True)
+            if categoria_laudo["id"] == "laudos-end":
+                for subpasta_end in SUBPASTAS_END:
+                    os.makedirs(
+                        pasta_laudos / categoria_laudo["pasta"] / subpasta_end["pasta"],
+                        exist_ok=True,
+                    )
         caminho_fundo_unidade = f"../{u['fundo']}"
 
         # Botões internos da unidade (Desmontagem, Dimensional, Montagem + Laudos)
@@ -716,36 +751,15 @@ def construir_site():
             with open(pasta_unidades / f"{uid}_{cat['id']}.html", "w", encoding="utf-8") as f:
                 f.write(template_base(f"{cat['titulo']} - {u['nome']}", caminho_fundo_unidade, conteudo_galeria, nivel_pasta="../"))
 
-        # 6. Gerar Página de Laudos
-        pasta_laudos = os.path.join(pasta_unidade, "laudos")
-        pasta_laudos_relativa = f"{pasta_unidade_web}/laudos"
-        laudos = listar_laudos(pasta_unidade, (".pdf", ".doc", ".docx", ".xlsx"))
-        laudos.sort(
-            key=lambda doc: (
-                not doc.name.upper().startswith("TRI-"),
-                -doc.stat().st_mtime,
-                doc.name.casefold(),
-            ),
-        )
-
-        if laudos:
-            itens_laudos = ""
-            for doc in laudos:
-                caminho_relativo = doc.relative_to(pasta_unidade).as_posix()
-                href = quote(f"../{pasta_unidade_web}/{caminho_relativo}", safe="/")
-                href = f"{href}?v={doc.stat().st_mtime_ns}"
-                itens_laudos += f"""
-                <div class="laudo-item">
-                    <span>📄 <strong>{escape(doc.name)}</strong></span>
-                    <a href="{href}" target="_blank">Abrir / Baixar</a>
-                </div>
-                """
-            bloco_laudos = f'<div class="laudos-list">{itens_laudos}</div>'
-        else:
-            bloco_laudos = f"""
-            <div style="text-align:center; padding: 40px; background: rgba(0,0,0,0.4); border-radius: 10px;">
-                <p>Nenhum laudo adicionado ainda na pasta <code>{pasta_laudos_relativa}/</code>.</p>
-            </div>
+        # 6. Gerar Página e Subpastas de Laudos
+        botoes_laudos = ""
+        for categoria_laudo in CATEGORIAS_LAUDOS:
+            botoes_laudos += f"""
+            <a href="{uid}_{categoria_laudo['id']}.html" class="card-btn">
+                <div class="icon">{categoria_laudo['icone']}</div>
+                <h3>{categoria_laudo['titulo']}</h3>
+                <span>Abrir documentos</span>
+            </a>
             """
 
         conteudo_laudos = f"""
@@ -754,11 +768,141 @@ def construir_site():
             <h2>Laudos Técnicos</h2>
             <p>{u['nome']}</p>
         </div>
-        {bloco_laudos}
+        <div class="grid-botoes">
+            {botoes_laudos}
+        </div>
         """
 
         with open(pasta_unidades / f"{uid}_laudos.html", "w", encoding="utf-8") as f:
             f.write(template_base(f"Laudos - {u['nome']}", caminho_fundo_unidade, conteudo_laudos, nivel_pasta="../"))
+
+        for categoria_laudo in CATEGORIAS_LAUDOS:
+            pasta_categoria = pasta_laudos / categoria_laudo["pasta"]
+            pasta_categoria_relativa = f"{pasta_unidade_web}/laudos/{quote(categoria_laudo['pasta'], safe='')}"
+
+            if categoria_laudo["id"] == "laudos-end":
+                botoes_end = ""
+                for subpasta_end in SUBPASTAS_END:
+                    botoes_end += f"""
+                    <a href="{uid}_{subpasta_end['id']}.html" class="card-btn">
+                        <div class="icon">{subpasta_end['icone']}</div>
+                        <h3>{subpasta_end['titulo']}</h3>
+                        <span>Abrir documentos</span>
+                    </a>
+                    """
+
+                conteudo_end = f"""
+                <a href="{uid}_laudos.html" class="btn-voltar">← Voltar para Laudos Técnicos</a>
+                <div class="page-title">
+                    <h2>Laudos - END</h2>
+                    <p>{u['nome']}</p>
+                </div>
+                <div class="grid-botoes">
+                    {botoes_end}
+                </div>
+                """
+
+                with open(pasta_unidades / f"{uid}_laudos-end.html", "w", encoding="utf-8") as f:
+                    f.write(template_base(
+                        f"Laudos - END - {u['nome']}",
+                        caminho_fundo_unidade,
+                        conteudo_end,
+                        nivel_pasta="../",
+                    ))
+
+                for subpasta_end in SUBPASTAS_END:
+                    pasta_subend = pasta_categoria / subpasta_end["pasta"]
+                    pasta_subend_relativa = (
+                        f"{pasta_unidade_web}/laudos/"
+                        f"{quote(categoria_laudo['pasta'], safe='/')}/"
+                        f"{quote(subpasta_end['pasta'], safe='/')}"
+                    )
+                    laudos_end = listar_arquivos(
+                        pasta_subend,
+                        (".pdf", ".doc", ".docx", ".xlsx"),
+                    )
+
+                    if laudos_end:
+                        itens_end = ""
+                        for nome_doc in laudos_end:
+                            doc = pasta_subend / nome_doc
+                            href = quote(f"../{pasta_subend_relativa}/{nome_doc}", safe="/")
+                            href = f"{href}?v={doc.stat().st_mtime_ns}"
+                            itens_end += f"""
+                            <div class="laudo-item">
+                                <span>📄 <strong>{escape(nome_doc)}</strong></span>
+                                <a href="{href}" target="_blank">Abrir / Baixar</a>
+                            </div>
+                            """
+                        bloco_end = f'<div class="laudos-list">{itens_end}</div>'
+                    else:
+                        bloco_end = f"""
+                        <div style="text-align:center; padding: 40px; background: rgba(0,0,0,0.4); border-radius: 10px;">
+                            <p>Nenhum documento adicionado ainda na pasta <code>{pasta_subend_relativa}/</code>.</p>
+                        </div>
+                        """
+
+                    conteudo_subend = f"""
+                    <a href="{uid}_laudos-end.html" class="btn-voltar">← Voltar para Laudos - END</a>
+                    <div class="page-title">
+                        <h2>{subpasta_end['titulo']}</h2>
+                        <p>{u['nome']}</p>
+                    </div>
+                    {bloco_end}
+                    """
+
+                    with open(pasta_unidades / f"{uid}_{subpasta_end['id']}.html", "w", encoding="utf-8") as f:
+                        f.write(template_base(
+                            f"{subpasta_end['titulo']} - {u['nome']}",
+                            caminho_fundo_unidade,
+                            conteudo_subend,
+                            nivel_pasta="../",
+                        ))
+                continue
+
+            laudos = [
+                arquivo for arquivo in listar_arquivos(
+                    pasta_categoria,
+                    (".pdf", ".doc", ".docx", ".xlsx"),
+                )
+            ]
+
+            if laudos:
+                itens_laudos = ""
+                for nome_doc in laudos:
+                    doc = pasta_categoria / nome_doc
+                    href = quote(f"../{pasta_categoria_relativa}/{nome_doc}", safe="/")
+                    href = f"{href}?v={doc.stat().st_mtime_ns}"
+                    itens_laudos += f"""
+                    <div class="laudo-item">
+                        <span>📄 <strong>{escape(nome_doc)}</strong></span>
+                        <a href="{href}" target="_blank">Abrir / Baixar</a>
+                    </div>
+                    """
+                bloco_laudos = f'<div class="laudos-list">{itens_laudos}</div>'
+            else:
+                bloco_laudos = f"""
+                <div style="text-align:center; padding: 40px; background: rgba(0,0,0,0.4); border-radius: 10px;">
+                    <p>Nenhum documento adicionado ainda na pasta <code>{pasta_categoria_relativa}/</code>.</p>
+                </div>
+                """
+
+            conteudo_categoria = f"""
+            <a href="{uid}_laudos.html" class="btn-voltar">← Voltar para Laudos Técnicos</a>
+            <div class="page-title">
+                <h2>{categoria_laudo['titulo']}</h2>
+                <p>{u['nome']}</p>
+            </div>
+            {bloco_laudos}
+            """
+
+            with open(pasta_unidades / f"{uid}_{categoria_laudo['id']}.html", "w", encoding="utf-8") as f:
+                f.write(template_base(
+                    f"{categoria_laudo['titulo']} - {u['nome']}",
+                    caminho_fundo_unidade,
+                    conteudo_categoria,
+                    nivel_pasta="../",
+                ))
 
     print("Site gerado com sucesso! Abra o arquivo 'index.html' no navegador para testar.")
 
