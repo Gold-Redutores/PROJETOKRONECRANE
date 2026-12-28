@@ -506,6 +506,21 @@ def listar_laudos(pasta_unidade, extensoes):
 
     return sorted(encontrados.values(), key=lambda arquivo: arquivo.name.casefold())
 
+def localizar_pasta(pasta_raiz, nome):
+    pasta_raiz = Path(pasta_raiz)
+    pasta_exata = pasta_raiz / nome
+    if pasta_exata.exists():
+        return pasta_exata
+
+    nome_normalizado = " ".join(nome.split()).casefold()
+    if pasta_raiz.exists():
+        for pasta in pasta_raiz.iterdir():
+            if pasta.is_dir() and " ".join(pasta.name.split()).casefold() == nome_normalizado:
+                return pasta
+
+    pasta_raiz.mkdir(parents=True, exist_ok=True)
+    return pasta_exata
+
 def construir_site():
     pasta_assets = BASE_DIR / "assets"
     pasta_unidades = BASE_DIR / "unidades"
@@ -564,13 +579,12 @@ def construir_site():
         pasta_laudos = pasta_unidade / "laudos"
         os.makedirs(pasta_laudos, exist_ok=True)
         for categoria_laudo in CATEGORIAS_LAUDOS:
-            os.makedirs(pasta_laudos / categoria_laudo["pasta"], exist_ok=True)
+            pasta_categoria = localizar_pasta(pasta_laudos, categoria_laudo["pasta"])
+            os.makedirs(pasta_categoria, exist_ok=True)
             if categoria_laudo["id"] == "laudos-end":
                 for subpasta_end in SUBPASTAS_END:
-                    os.makedirs(
-                        pasta_laudos / categoria_laudo["pasta"] / subpasta_end["pasta"],
-                        exist_ok=True,
-                    )
+                    pasta_subend = localizar_pasta(pasta_categoria, subpasta_end["pasta"])
+                    os.makedirs(pasta_subend, exist_ok=True)
 
         caminho_fundo_unidade = f"../{u['fundo']}"
 
@@ -773,9 +787,8 @@ def construir_site():
             f.write(template_base(f"Laudos - {u['nome']}", caminho_fundo_unidade, conteudo_laudos, nivel_pasta="../"))
 
         for categoria_laudo in CATEGORIAS_LAUDOS:
-            pasta_categoria = pasta_laudos / categoria_laudo["pasta"]
-            # CORREÇÃO: caminho web SEM codificação aqui
-            pasta_categoria_relativa = f"{pasta_unidade_web}/laudos/{categoria_laudo['pasta']}"
+            pasta_categoria = localizar_pasta(pasta_laudos, categoria_laudo["pasta"])
+            pasta_categoria_relativa = f"{pasta_unidade_web}/laudos/{pasta_categoria.name}"
 
             if categoria_laudo["id"] == "laudos-end":
                 botoes_end = ""
@@ -808,12 +821,11 @@ def construir_site():
                     ))
 
                 for subpasta_end in SUBPASTAS_END:
-                    pasta_subend = pasta_categoria / subpasta_end["pasta"]
-                    # CORREÇÃO: caminho web SEM codificação
+                    pasta_subend = localizar_pasta(pasta_categoria, subpasta_end["pasta"])
                     pasta_subend_relativa = (
                         f"{pasta_unidade_web}/laudos/"
-                        f"{categoria_laudo['pasta']}/"
-                        f"{subpasta_end['pasta']}"
+                        f"{pasta_categoria.name}/"
+                        f"{pasta_subend.name}"
                     )
                     laudos_end = listar_arquivos(
                         pasta_subend,
