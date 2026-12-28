@@ -17,7 +17,6 @@ LOGO_ESQUERDA = "assets/img/logo_gold.png"
 LOGO_DIREITA = "assets/img/logo_konecranes.png"
 FUNDO_HOME = "assets/img/fundo_hidreletrica.jpg"
 
-# Lista de Unidades em Manutenção (Adicione ou remova conforme necessário)
 UNIDADES = [
     {
         "id": "tijoa",
@@ -30,7 +29,7 @@ UNIDADES = [
         "id": "furnas",
         "nome": "PONTE ROLANTE  - FURNAS",
         "descricao": "Inspeção Estrutural e Revisão de Redutores",
-        "pasta_midia": "midia/PONTE ROLANTE  - FURNAS",
+        "pasta_midia": "midia/PONTE ROLANTE - FURNAS",
         "fundo": "assets/img/fundo_hidreletrica.jpg"
     },
     {
@@ -49,7 +48,6 @@ UNIDADES = [
     },
 ]
 
-# Categorias padrão dentro de cada unidade (Pode adicionar novos botões aqui)
 CATEGORIAS_FOTOS = [
     {"id": "desmontagem", "titulo": "Fotos Desmontagem", "icone": "🔧"},
     {"id": "dimensional", "titulo": "Dimensional", "icone": "📐"},
@@ -77,7 +75,18 @@ PARTES_DIMENSIONAL = [
 DOCUMENTOS_OCULTOS = {"rd540.pdf", "rd435.pdf", "konecranes.pdf"}
 
 # =====================================================================
-# ARQUIVOS DE ESTILO (CSS) E SCRIPT DA GALERIA (JS - ESTILO GOOGLE FOTOS)
+# FUNÇÃO AUXILIAR PARA CODIFICAR CAMINHOS UMA ÚNICA VEZ
+# =====================================================================
+
+def url_path(caminho: str) -> str:
+    """
+    Codifica um caminho relativo para uso em href/src, garantindo que
+    a codificação ocorra UMA ÚNICA VEZ (evita %2520).
+    """
+    return quote(caminho.replace(os.sep, "/"), safe="/")
+
+# =====================================================================
+# CSS E JS
 # =====================================================================
 
 CSS_CONTENT = """
@@ -98,7 +107,6 @@ body {
     flex-direction: column;
 }
 
-/* Camada escura sobre o fundo para garantir leitura dos textos */
 .overlay {
     min-height: 100vh;
     background: rgba(10, 20, 35, 0.72);
@@ -107,7 +115,6 @@ body {
     flex-direction: column;
 }
 
-/* Cabeçalho Padrão */
 header {
     display: flex;
     justify-content: space-between;
@@ -136,7 +143,6 @@ header h1 {
     font-weight: 700;
 }
 
-/* Container Principal */
 main {
     flex: 1;
     max-width: 1200px;
@@ -161,7 +167,6 @@ main {
     color: #d1d5db;
 }
 
-/* Grid de Botões (Unidades e Submenus) */
 .grid-botoes {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -206,7 +211,6 @@ main {
     color: #d1d5db;
 }
 
-/* Botão Voltar */
 .btn-voltar {
     display: inline-block;
     margin-bottom: 25px;
@@ -224,9 +228,6 @@ main {
     color: #000;
 }
 
-/* =========================================
-   GALERIA ESTILO GOOGLE FOTOS (Masonry/Grid)
-   ========================================= */
 .google-photos-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -256,7 +257,6 @@ main {
     transform: scale(1.05);
 }
 
-/* Lightbox (Visualização em Tela Cheia estilo Google Fotos) */
 .lightbox {
     display: none;
     position: fixed;
@@ -309,7 +309,6 @@ main {
 .lightbox-prev { left: 25px; top: 50%; transform: translateY(-50%); }
 .lightbox-next { right: 25px; top: 50%; transform: translateY(-50%); }
 
-/* Lista de Laudos (PDFs) */
 .laudos-list {
     display: flex;
     flex-direction: column;
@@ -371,7 +370,6 @@ main {
     font-weight: bold;
 }
 
-/* Responsividade */
 @media (max-width: 768px) {
     header {
         flex-direction: column;
@@ -402,7 +400,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const photos = Array.from(document.querySelectorAll(".photo-item img"));
     if (photos.length === 0) return;
 
-    // Cria estrutura do Lightbox automaticamente
     const lightbox = document.createElement("div");
     lightbox.className = "lightbox";
     lightbox.innerHTML = `
@@ -435,7 +432,6 @@ document.addEventListener("DOMContentLoaded", () => {
     lightbox.querySelector(".lightbox-prev").addEventListener("click", () => showPhoto(currentIndex - 1));
     lightbox.querySelector(".lightbox-next").addEventListener("click", () => showPhoto(currentIndex + 1));
 
-    // Navegação por teclado (ESC e Setas)
     document.addEventListener("keydown", (e) => {
         if (!lightbox.classList.contains("active")) return;
         if (e.key === "Escape") lightbox.classList.remove("active");
@@ -450,7 +446,6 @@ document.addEventListener("DOMContentLoaded", () => {
 # =====================================================================
 
 def gerar_cabecalho(nivel_pasta=""):
-    """Gera o cabeçalho padrão com Logo Esquerda, Título Central e Logo Direita."""
     return f"""
     <header>
         <img src="{nivel_pasta}{LOGO_ESQUERDA}" alt="Logo Konecranes" class="logo">
@@ -484,7 +479,6 @@ def template_base(titulo_aba, fundo_url, conteudo_main, nivel_pasta=""):
 """
 
 def listar_arquivos(pasta, extensoes):
-    """Lista arquivos de imagens ou PDFs na pasta da unidade."""
     if not os.path.exists(pasta):
         os.makedirs(pasta, exist_ok=True)
         return []
@@ -495,7 +489,6 @@ def listar_arquivos(pasta, extensoes):
     ])
 
 def listar_laudos(pasta_unidade, extensoes):
-    """Lista laudos recursivamente e evita duplicar o mesmo arquivo."""
     pasta_unidade = Path(pasta_unidade)
     if not pasta_unidade.exists():
         return []
@@ -514,7 +507,6 @@ def listar_laudos(pasta_unidade, extensoes):
     return sorted(encontrados.values(), key=lambda arquivo: arquivo.name.casefold())
 
 def construir_site():
-    # 1. Criar pastas base a partir da pasta do proprio script
     pasta_assets = BASE_DIR / "assets"
     pasta_unidades = BASE_DIR / "unidades"
     os.makedirs(pasta_assets / "css", exist_ok=True)
@@ -522,14 +514,16 @@ def construir_site():
     os.makedirs(pasta_assets / "img", exist_ok=True)
     os.makedirs(pasta_unidades, exist_ok=True)
 
-    # 2. Salvar CSS e JS
+    # Garante que o GitHub Pages não processe com Jekyll
+    (BASE_DIR / ".nojekyll").write_text("", encoding="utf-8")
+
     with open(pasta_assets / "css" / "style.css", "w", encoding="utf-8") as f:
         f.write(CSS_CONTENT.strip())
 
     with open(pasta_assets / "js" / "gallery.js", "w", encoding="utf-8") as f:
         f.write(JS_CONTENT.strip())
 
-    # 3. Gerar Página Inicial (index.html)
+    # index.html
     botoes_unidades_html = ""
     for u in UNIDADES:
         botoes_unidades_html += f"""
@@ -553,18 +547,20 @@ def construir_site():
     with open(BASE_DIR / "index.html", "w", encoding="utf-8") as f:
         f.write(template_base("Início", FUNDO_HOME, conteudo_home, nivel_pasta=""))
 
-    # 4. Gerar Páginas de Cada Unidade e Subpáginas
     for u in UNIDADES:
         uid = u["id"]
         pasta_unidade_relativa = u["pasta_midia"].replace("/", os.sep).replace("\\", os.sep)
         pasta_unidade = BASE_DIR / pasta_unidade_relativa
+        # Caminho web SEM codificação (a codificação ocorre apenas em url_path)
         pasta_unidade_web = pasta_unidade_relativa.replace(os.sep, "/")
         os.makedirs(pasta_unidade, exist_ok=True)
+
         for cat in CATEGORIAS_FOTOS:
             os.makedirs(pasta_unidade / cat["id"], exist_ok=True)
             if cat["id"] == "dimensional":
                 for parte in PARTES_DIMENSIONAL:
                     os.makedirs(pasta_unidade / cat["id"] / parte["id"], exist_ok=True)
+
         pasta_laudos = pasta_unidade / "laudos"
         os.makedirs(pasta_laudos, exist_ok=True)
         for categoria_laudo in CATEGORIAS_LAUDOS:
@@ -575,9 +571,9 @@ def construir_site():
                         pasta_laudos / categoria_laudo["pasta"] / subpasta_end["pasta"],
                         exist_ok=True,
                     )
+
         caminho_fundo_unidade = f"../{u['fundo']}"
 
-        # Botões internos da unidade (Desmontagem, Dimensional, Montagem + Laudos)
         botoes_internos = ""
         for cat in CATEGORIAS_FOTOS:
             descricao_categoria = (
@@ -593,7 +589,6 @@ def construir_site():
             </a>
             """
 
-        # Botão de Laudos
         botoes_internos += f"""
         <a href="{uid}_laudos.html" class="card-btn">
             <div class="icon">📄</div>
@@ -616,7 +611,7 @@ def construir_site():
         with open(pasta_unidades / f"{uid}.html", "w", encoding="utf-8") as f:
             f.write(template_base(u["nome"], caminho_fundo_unidade, conteudo_unidade, nivel_pasta="../"))
 
-        # 5. Gerar Galerias Estilo Google Fotos para cada Categoria
+        # Galerias
         for cat in CATEGORIAS_FOTOS:
             if cat["id"] == "dimensional":
                 botoes_partes = ""
@@ -653,7 +648,8 @@ def construir_site():
                     if pdfs:
                         itens_documentos = ""
                         for pdf in pdfs:
-                            href = quote(f"../{pasta_unidade_web}/{cat['id']}/{parte['id']}/{pdf}", safe="/")
+                            # CORREÇÃO: url_path codifica uma única vez
+                            href = url_path(f"../{pasta_fotos_relativa}/{pdf}")
                             itens_documentos += f"""
                             <div class="documento-item">
                                 <span>📄 <strong>{escape(pdf)}</strong></span>
@@ -670,7 +666,7 @@ def construir_site():
                     if fotos:
                         itens_galeria = ""
                         for foto in fotos:
-                            src = quote(f"../{pasta_unidade_web}/{cat['id']}/{parte['id']}/{foto}", safe="/")
+                            src = url_path(f"../{pasta_fotos_relativa}/{foto}")
                             itens_galeria += f"""
                             <div class="photo-item">
                                 <img src="{src}" alt="{escape(foto)}" loading="lazy">
@@ -707,7 +703,7 @@ def construir_site():
             if pdfs:
                 itens_documentos = ""
                 for pdf in pdfs:
-                    href = quote(f"../{pasta_unidade_web}/{cat['id']}/{pdf}", safe="/")
+                    href = url_path(f"../{pasta_fotos_relativa}/{pdf}")
                     itens_documentos += f"""
                     <div class="documento-item">
                         <span>📄 <strong>{escape(pdf)}</strong></span>
@@ -724,7 +720,7 @@ def construir_site():
             if fotos:
                 itens_galeria = ""
                 for foto in fotos:
-                    src = quote(f"../{pasta_unidade_web}/{cat['id']}/{foto}", safe="/")
+                    src = url_path(f"../{pasta_fotos_relativa}/{foto}")
                     itens_galeria += f"""
                     <div class="photo-item">
                         <img src="{src}" alt="{escape(foto)}" loading="lazy">
@@ -751,7 +747,7 @@ def construir_site():
             with open(pasta_unidades / f"{uid}_{cat['id']}.html", "w", encoding="utf-8") as f:
                 f.write(template_base(f"{cat['titulo']} - {u['nome']}", caminho_fundo_unidade, conteudo_galeria, nivel_pasta="../"))
 
-        # 6. Gerar Página e Subpastas de Laudos
+        # Laudos
         botoes_laudos = ""
         for categoria_laudo in CATEGORIAS_LAUDOS:
             botoes_laudos += f"""
@@ -778,7 +774,8 @@ def construir_site():
 
         for categoria_laudo in CATEGORIAS_LAUDOS:
             pasta_categoria = pasta_laudos / categoria_laudo["pasta"]
-            pasta_categoria_relativa = f"{pasta_unidade_web}/laudos/{quote(categoria_laudo['pasta'], safe='')}"
+            # CORREÇÃO: caminho web SEM codificação aqui
+            pasta_categoria_relativa = f"{pasta_unidade_web}/laudos/{categoria_laudo['pasta']}"
 
             if categoria_laudo["id"] == "laudos-end":
                 botoes_end = ""
@@ -812,10 +809,11 @@ def construir_site():
 
                 for subpasta_end in SUBPASTAS_END:
                     pasta_subend = pasta_categoria / subpasta_end["pasta"]
+                    # CORREÇÃO: caminho web SEM codificação
                     pasta_subend_relativa = (
                         f"{pasta_unidade_web}/laudos/"
-                        f"{quote(categoria_laudo['pasta'], safe='/')}/"
-                        f"{quote(subpasta_end['pasta'], safe='/')}"
+                        f"{categoria_laudo['pasta']}/"
+                        f"{subpasta_end['pasta']}"
                     )
                     laudos_end = listar_arquivos(
                         pasta_subend,
@@ -826,7 +824,8 @@ def construir_site():
                         itens_end = ""
                         for nome_doc in laudos_end:
                             doc = pasta_subend / nome_doc
-                            href = quote(f"../{pasta_subend_relativa}/{nome_doc}", safe="/")
+                            # CORREÇÃO: url_path codifica UMA ÚNICA VEZ
+                            href = url_path(f"../{pasta_subend_relativa}/{nome_doc}")
                             href = f"{href}?v={doc.stat().st_mtime_ns}"
                             itens_end += f"""
                             <div class="laudo-item">
@@ -871,7 +870,8 @@ def construir_site():
                 itens_laudos = ""
                 for nome_doc in laudos:
                     doc = pasta_categoria / nome_doc
-                    href = quote(f"../{pasta_categoria_relativa}/{nome_doc}", safe="/")
+                    # CORREÇÃO: url_path codifica UMA ÚNICA VEZ
+                    href = url_path(f"../{pasta_categoria_relativa}/{nome_doc}")
                     href = f"{href}?v={doc.stat().st_mtime_ns}"
                     itens_laudos += f"""
                     <div class="laudo-item">
